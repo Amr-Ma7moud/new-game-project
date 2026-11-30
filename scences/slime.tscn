@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://ylvydvuidi37" path="res://art/slime.png" id="1_d1vlr"]
 [ext_resource type="Script" uid="uid://7oliif5eyg2p" path="res://scripts/slime.gd" id="1_gssbl"]
+[ext_resource type="AudioStream" uid="uid://bbk8wgbfxkn4i" path="res://assets/sound/enemy_death_sound.mp3" id="3_gr5yi"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_d1vlr"]
 atlas = ExtResource("1_d1vlr")
@@ -142,8 +143,7 @@ script = ExtResource("1_gssbl")
 texture_filter = 1
 position = Vector2(-1.5, 1)
 sprite_frames = SubResource("SpriteFrames_fp7ex")
-animation = &"death"
-frame_progress = 0.57589227
+animation = &"front_idle"
 speed_scale = 2.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1849842098]
@@ -157,3 +157,16 @@ collision_layer = 0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="detection_area" unique_id=460962219]
 position = Vector2(-1, 1.75)
 shape = SubResource("CircleShape2D_fp7ex")
+
+[node name="healthbar" type="ProgressBar" parent="." unique_id=1077173834]
+modulate = Color(0.67, 0.1451667, 0, 1)
+offset_left = -8.5
+offset_top = 9.000001
+offset_right = 61.499992
+offset_bottom = 15.249997
+scale = Vector2(0.2, 0.2)
+max_value = 40.0
+show_percentage = false
+
+[node name="death_sound" type="AudioStreamPlayer" parent="." unique_id=327862289]
+stream = ExtResource("3_gr5yi")

@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://1q3mhmuhvoor" path="res://art/player.png" id="2_efpdg"]
 [ext_resource type="AudioStream" uid="uid://cpkel1pufudck" path="res://assets/sound/sword_attack.mp3" id="3_efpdg"]
 [ext_resource type="AudioStream" uid="uid://dw17lywwo65hv" path="res://assets/sound/hurt_sound_effect.mp3" id="4_u4p4d"]
+[ext_resource type="AudioStream" uid="uid://bhokntgftmdal" path="res://assets/sound/death_sound.mp3" id="5_7khn4"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_u4p4d"]
 atlas = ExtResource("2_efpdg")
@@ -416,8 +417,8 @@ animations = [{
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_fp7ex"]
-radius = 7.25
-height = 28.0
+radius = 5.0
+height = 11.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fp7ex"]
 
@@ -439,30 +440,31 @@ script = ExtResource("1_3j5lm")
 texture_filter = 1
 position = Vector2(0.25, -1.75)
 sprite_frames = SubResource("SpriteFrames_hbu4s")
-animation = &"death"
+animation = &"front_idle"
 speed_scale = 2.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1009381678]
-visible = false
-position = Vector2(0, 6.625)
+position = Vector2(0.75, 10)
 shape = SubResource("CapsuleShape2D_fp7ex")
 
-[node name="damage_area" type="Area2D" parent="." unique_id=1408399356]
-visible = false
+[node name="attack_area" type="Area2D" parent="." unique_id=1408399356]
 collision_layer = 0
 collision_mask = 4
 
-[node name="side_collision" type="CollisionShape2D" parent="damage_area" unique_id=1861515728]
+[node name="side_collision" type="CollisionShape2D" parent="attack_area" unique_id=1861515728]
+visible = false
 position = Vector2(9.5, 9.5)
 shape = SubResource("RectangleShape2D_fp7ex")
 debug_color = Color(0.7944611, 0.4256988, 0.020569157, 0.41960785)
 
-[node name="front_collision" type="CollisionShape2D" parent="damage_area" unique_id=2097730215]
+[node name="front_collision" type="CollisionShape2D" parent="attack_area" unique_id=2097730215]
+visible = false
 position = Vector2(0.875, 0.125)
 shape = SubResource("RectangleShape2D_mykap")
 debug_color = Color(0.4884336, 0.16679427, 0.29267296, 0.41960785)
 
-[node name="back_collision" type="CollisionShape2D" parent="damage_area" unique_id=1264444793]
+[node name="back_collision" type="CollisionShape2D" parent="attack_area" unique_id=1264444793]
+visible = false
 position = Vector2(2.25, 12.25)
 shape = SubResource("RectangleShape2D_4ru5n")
 debug_color = Color(0.23000264, 0.39979225, 0.14313039, 0.41960785)
@@ -481,6 +483,8 @@ position = Vector2(-0.75, 7)
 shape = SubResource("CapsuleShape2D_mykap")
 
 [node name="regenration_timer" type="Timer" parent="." unique_id=1797052816]
+wait_time = 5.0
+autostart = true
 
 [node name="audio" type="Node" parent="." unique_id=1326372857]
 
@@ -490,15 +494,20 @@ stream = ExtResource("4_u4p4d")
 [node name="attack_sound" type="AudioStreamPlayer" parent="audio" unique_id=840078878]
 stream = ExtResource("3_efpdg")
 
+[node name="death_sound" type="AudioStreamPlayer" parent="audio" unique_id=397274090]
+stream = ExtResource("5_7khn4")
+
 [node name="healthbar" type="ProgressBar" parent="." unique_id=1035859414]
 modulate = Color(0, 1, 0, 1)
 offset_left = -5.5
 offset_top = 17.75
-offset_right = 78.24999
-offset_bottom = 27.75
+offset_right = 63.249992
+offset_bottom = 22.75
 scale = Vector2(0.2, 0.2)
 show_percentage = false
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=361782203]
+drag_horizontal_enabled = true
+drag_vertical_enabled = true
 
 [connection signal="timeout" from="regenration_timer" to="." method="_on_timer_timeout"]

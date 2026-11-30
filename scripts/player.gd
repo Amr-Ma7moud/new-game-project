@@ -1,23 +1,24 @@
 extends CharacterBody2D
 
-@export var speed : float = 200.0
+@export var speed : float = 700.0
 # New stats
 @export var damage_amount: int = 10
 @export var max_health: int = 100
 
 # Node references
-@onready var damage_area: Area2D = $damage_area
+@onready var attack_area: Area2D = $attack_area
 @onready var hurtbox: Area2D = $hurtbox
 @onready var damage_timer: Timer = $damage_timer
 
-# Hitbox shapes inside damage_area
-@onready var side_collision: CollisionShape2D = $damage_area/side_collision
-@onready var front_collision: CollisionShape2D = $damage_area/front_collision
-@onready var back_collision: CollisionShape2D = $damage_area/back_collision
+# Hitbox shapes inside attack_area
+@onready var side_collision: CollisionShape2D = $attack_area/side_collision
+@onready var front_collision: CollisionShape2D = $attack_area/front_collision
+@onready var back_collision: CollisionShape2D = $attack_area/back_collision
 
 # Sounds
-@onready var attack_sound: AudioStreamPlayer = $audio.get_child(1)
-@onready var hurt_sound: AudioStreamPlayer = $audio.get_child(0)
+@onready var attack_sound: AudioStreamPlayer = $audio/attack_sound
+@onready var hurt_sound: AudioStreamPlayer = $audio/hurt_sound
+@onready var death_sound: AudioStreamPlayer = $audio/death_sound
 
 @onready var animated_sprite = $AnimatedSprite2D
 
@@ -77,7 +78,7 @@ var is_invulnerable: bool = false
 func _ready() -> void:
 	disable_all_hitboxes()
 	animated_sprite.animation_finished.connect(_on_animation_finished)
-	damage_area.body_entered.connect(_on_damage_area_body_entered)
+	attack_area.body_entered.connect(_on_attack_area_body_entered)
 	damage_timer.timeout.connect(_on_damage_timer_timeout)
 	update_healthbar()
 
@@ -120,7 +121,7 @@ func _on_animation_finished() -> void:
 		is_attacking = false
 		disable_all_hitboxes()
 
-func _on_damage_area_body_entered(body: Node2D) -> void:
+func _on_attack_area_body_entered(body: Node2D) -> void:
 	if body.has_method("take_damage"):
 		body.take_damage(damage_amount)
 
@@ -144,8 +145,11 @@ func take_damage(dmg: int) -> void :
 	if current_health <= 0 :
 		is_dying = true
 		velocity = Vector2.ZERO
+		death_sound.play()
 		animated_sprite.play("death")
 		await animated_sprite.animation_finished
+		
+		queue_free()
 
 
 func _check_hurtbox_overlaps() -> void:
@@ -169,7 +173,7 @@ func _on_timer_timeout() -> void:
 
 func update_healthbar() -> void:
 	$healthbar.value = current_health
-	if current_health == 100:
+	if current_health == max_health or current_health <= 0: 
 		$healthbar.visible = false
 	else:
 		$healthbar.visible = true
